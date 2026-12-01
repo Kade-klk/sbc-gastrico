@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBC Cáncer Gástrico — Evaluación de Riesgo</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background: #f6f8fa;
+      color: #1f2328;
+    }
+    h1 { margin-bottom: 0.25rem; }
+    .sub { color: #57606a; margin-top: 0; }
+    grid, .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1rem;
+      border-bottom: 1px solid #eaeef2;
+      padding-bottom: 0.4rem;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 0.65rem;
+    }
+    select, input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.4rem;
+      margin-top: 0.25rem;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #fff;
+    }
+    button {
+      background: #0969da;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #0550ae; }
+    button.secundario {
+      background: #e6edf3;
+      color: #1f2328;
+      margin-left: 0.5rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .alto { background: #ffebe9; color: #cf222e; }
+    .moderado { background: #fff8c5; color: #9a6700; }
+    .bajo { background: #dafbe1; color: #1a7f37; }
+    .factor-item {
+      border-left: 4px solid #0969da;
+      padding: 0.5rem 0.75rem;
+      margin: 0.5rem 0;
+      background: #f6f8fa;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>SBC Cáncer Gástrico</h1>
+  <p class="sub">Evaluación de factores de riesgo por dimensión con trazabilidad a reglas</p>
+
+  <form id="form-evaluacion">
+    <div class="grid">
+      <div class="card">
+        <h2>1. Dimensión Ambiental</h2>
+        <label for="fuente_agua">Fuente de agua</label>
+        <select id="fuente_agua" name="fuente_agua">
+          <option value="">-- Sin especificar --</option>
+          <option value="red_potable">Red potable tratada</option>
+          <option value="pozo_sin_tratar">Pozo sin tratar</option>
+          <option value="rio_quebrada">Río o quebrada</option>
+          <option value="cisterna_sin_cloro">Cisterna sin cloro</option>
+        </select>
+
+        <label for="refrigeracion_hogar">Refrigeración en el hogar</label>
+        <select id="refrigeracion_hogar" name="refrigeracion_hogar">
+          <option value="">-- Sin especificar --</option>
+          <option value="si">Sí</option>
+          <option value="no">No</option>
+        </select>
+
+        <label for="zona_residencia">Zona de residencia</label>
+        <select id="zona_residencia" name="zona_residencia">
+          <option value="">-- Sin especificar --</option>
+          <option value="baja_incidencia">Baja/media incidencia</option>
+          <option value="alta_incidencia">Alta incidencia endémica</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>2. Dimensión Biológica</h2>
+        <label for="edad">Edad (años)</label>
+        <input type="number" id="edad" name="edad" min="0" max="120" placeholder="Ej. 55">
+
+        <label for="antecedente_familiar_cg">Antecedente familiar de cáncer gástrico</label>
+        <select id="antecedente_familiar_cg" name="antecedente_familiar_cg">
+          <option value="">-- Sin especificar --</option>
+          <option value="ninguno">Ninguno</option>
+          <option value="primer_grado">Familiar de primer grado</option>
+          <option value="segundo_grado">Familiar de segundo grado</option>
+        </select>
+
+        <label for="histologia_gastrica">Histología gástrica</label>
+        <select id="histologia_gastrica" name="histologia_gastrica">
+          <option value="">-- Sin especificar --</option>
+          <option value="normal">Normal / gastritis leve</option>
+          <option value="gastritis_atrofica_severa">Gastritis atrófica severa</option>
+          <option value="metaplasia_intestinal">Metaplasia intestinal</option>
+          <option value="displasia">Displasia</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>3. Dimensión Conductual</h2>
+        <label for="consumo_sal">Consumo de sal</label>
+        <select id="consumo_sal" name="consumo_sal">
+          <option value="">-- Sin especificar --</option>
+          <option value="bajo">Bajo / moderado</option>
+          <option value="alto">Alto</option>
+        </select>
+
+        <label for="frecuencia_ahumados_semana">Días/semana con ahumados o nitritos</label>
+        <input type="number" id="frecuencia_ahumados_semana" name="frecuencia_ahumados_semana" min="0" max="7" placeholder="Ej. 3">
+
+        <label for="porciones_frutas_verduras_dia">Porciones frutas/verduras al día</label>
+        <input type="number" id="porciones_frutas_verduras_dia" name="porciones_frutas_verduras_dia" min="0" max="15" step="0.5" placeholder="Ej. 1.5">
+
+        <label for="estado_tabaquismo">Estado de tabaquismo</label>
+        <select id="estado_tabaquismo" name="estado_tabaquismo">
+          <option value="">-- Sin especificar --</option>
+          <option value="nunca">Nunca ha fumado</option>
+          <option value="exfumador">Exfumador</option>
+          <option value="fumador_activo">Fumador activo</option>
+        </select>
+
+        <label for="paquetes_anio">Paquetes-año (si aplica)</label>
+        <input type="number" id="paquetes_anio" name="paquetes_anio" min="0" max="150" step="0.5" placeholder="Ej. 12">
+      </div>
+
+      <div class="card">
+        <h2>4. Dimensión Simbiótica</h2>
+        <label for="h_pylori">Helicobacter pylori</label>
+        <select id="h_pylori" name="h_pylori">
+          <option value="">-- Sin especificar --</option>
+          <option value="negativo">Negativo</option>
+          <option value="positivo">Positivo</option>
+        </select>
+
+        <label for="tratamiento_erradicacion">Tratamiento de erradicación completado</label>
+        <select id="tratamiento_erradicacion" name="tratamiento_erradicacion">
+          <option value="">-- Sin especificar --</option>
+          <option value="si">Sí</option>
+          <option value="no">No</option>
+        </select>
+
+        <label for="cepa_caga">Cepa CagA+</label>
+        <select id="cepa_caga" name="cepa_caga">
+          <option value="">-- Sin especificar --</option>
+          <option value="no">No</option>
+          <option value="positivo">Positivo</option>
+        </select>
+
+        <label for="veb_gastrico">Virus de Epstein-Barr (VEB) gástrico</label>
+        <select id="veb_gastrico" name="veb_gastrico">
+          <option value="">-- Sin especificar --</option>
+          <option value="negativo">Negativo</option>
+          <option value="positivo">Positivo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <button type="submit">Evaluar paciente</button>
+      <button type="button" class="secundario" id="btn-limpiar">Limpiar</button>
+    </div>
+  </form>
+
+  <div id="resultado" class="card" style="display:none;"></div>
+
+  <script>
+    const form = document.getElementById("form-evaluacion");
+    const resultadoDiv = document.getElementById("resultado");
+    const btnLimpiar = document.getElementById("btn-limpiar");
+
+    btnLimpiar.addEventListener("click", () => {
+      form.reset();
+      resultadoDiv.style.display = "none";
+      resultadoDiv.innerHTML = "";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {};
+
+      for (const el of form.elements) {
+        if (!el.name || el.value === "") continue;
+        if (el.type === "number") {
+          payload[el.name] = Number(el.value);
+        } else {
+          payload[el.name] = el.value;
+        }
+      }
+
+      const resp = await fetch("/api/evaluar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await resp.json();
+      renderResultado(data);
+    });
+
+    function renderResultado(data) {
+      const dims = data.dimensiones || {};
+      const factores = data.factores_activos || [];
+      const claseNivel = ["alto", "moderado", "bajo"].includes(data.nivel_global) ? data.nivel_global : "";
+
+      const factoresHtml = factores.length
+        ? factores.map(f => `
+            <div class="factor-item">
+              <strong>[${f.id}] ${f.factor}</strong> — Dimensión: <em>${f.dimension}</em> |
+              Riesgo: <strong>${f.riesgo}</strong> | Trazabilidad: <code>${f.trazabilidad}</code>
+            </div>
+          `).join("")
+        : "<p>No se activaron reglas de riesgo con los datos ingresados.</p>";
+
+      resultadoDiv.innerHTML = `
+        <h2>Resultado de la evaluación</h2>
+        <p>
+          Nivel global: <span class="badge ${claseNivel}">${data.nivel_global}</span>
+          &nbsp;|&nbsp; Puntaje total: <strong>${data.puntaje_total}</strong>
+        </p>
+        <p>
+          <strong>Factores por dimensión:</strong>
+          Ambiental: ${dims.ambiental ?? 0} ·
+          Biológico: ${dims.biologico ?? 0} ·
+          Conductual: ${dims.conductual ?? 0} ·
+          Simbiótico: ${dims.simbiotico ?? 0}
+        </p>
+        <h3>Factores activos y trazabilidad</h3>
+        ${factoresHtml}
+      `;
+      resultadoDiv.style.display = "block";
+    }
+  </script>
+</body>
+</html>
