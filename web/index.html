@@ -3,290 +3,754 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SBC Cáncer Gástrico — Evaluación de Riesgo</title>
+  <title>SBC Cáncer Gástrico — Panel de Evaluación</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 900px;
-      margin: 2rem auto;
-      padding: 0 1rem;
-      background: #f6f8fa;
-      color: #1f2328;
+    :root {
+      --bg: #f0f1f3;
+      --sidebar: #1a1d23;
+      --sidebar-text: #9ca3af;
+      --sidebar-active: #2a2f38;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #111827;
+      --alto: #ef4444;
+      --moderado: #f59e0b;
+      --bajo: #10b981;
+      --remision: #3b82f6;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
     }
-    h1 { margin-bottom: 0.25rem; }
-    .sub { color: #57606a; margin-top: 0; }
-    .grid {
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      flex-shrink: 0;
+    }
+    .sidebar .logo {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      padding: 0 .5rem;
+    }
+    .sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar nav a {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .55rem .75rem;
+      border-radius: 8px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: .88rem;
+      transition: background .15s, color .15s;
+    }
+    .sidebar nav a:hover { background: var(--sidebar-active); color: #fff; }
+    .sidebar nav a.active { background: var(--sidebar-active); color: #fff; }
+    .sidebar nav a .badge-count {
+      margin-left: auto;
+      background: #374151;
+      color: #d1d5db;
+      font-size: .7rem;
+      padding: .1rem .45rem;
+      border-radius: 999px;
+    }
+    .sidebar .section-title {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #6b7280;
+      padding: 0 .75rem;
+      margin-top: .5rem;
+    }
+
+    /* ---------- MAIN ---------- */
+    .main { flex: 1; padding: 1.5rem 2rem; overflow-x: auto; }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .55rem .9rem;
+      max-width: 420px;
+      box-shadow: var(--shadow);
+    }
+    .search input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: .9rem;
+    }
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      gap: .6rem;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: .5rem .9rem;
+      border-radius: 9px;
+      font-size: .85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      box-shadow: var(--shadow);
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { opacity: .9; }
+
+    /* MÉTRICAS */
+    .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .metric h3 {
+      margin: 0 0 .5rem;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .metric .big {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .metric .sub { font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+
+    /* Gauge circular (SVG) */
+    .gauge { display: flex; flex-direction: column; align-items: center; }
+    .gauge svg { transform: rotate(-90deg); }
+    .gauge .ring-bg { stroke: #e5e7eb; }
+    .gauge .ring-fg { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+    .gauge .gauge-label { font-size: .78rem; color: var(--muted); margin-top: .4rem; }
+
+    /* Barras verticales */
+    .bars { display: flex; align-items: flex-end; gap: .5rem; height: 60px; margin-top: .4rem; }
+    .bars .bar {
+      flex: 1;
+      background: var(--accent);
+      border-radius: 4px 4px 0 0;
+      min-height: 6px;
+      transition: height .4s ease;
+    }
+    .bars-labels { display: flex; gap: .5rem; margin-top: .3rem; }
+    .bars-labels span { flex: 1; text-align: center; font-size: .68rem; color: var(--muted); }
+
+    /* KANBAN */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 1rem;
     }
-    .card {
-      background: #fff;
-      border: 1px solid #d0d7de;
-      border-radius: 8px;
+    .column {
+      background: var(--card);
+      border-radius: var(--radius);
       padding: 1rem;
-      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      min-height: 300px;
     }
-    .card h2 {
-      margin-top: 0;
-      font-size: 1rem;
-      border-bottom: 1px solid #eaeef2;
-      padding-bottom: 0.4rem;
-    }
-    label {
-      display: block;
-      font-size: 0.88rem;
+    .column h4 {
+      margin: 0 0 .8rem;
+      font-size: .85rem;
       font-weight: 600;
-      margin-top: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    select, input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 0.4rem;
-      margin-top: 0.25rem;
-      border: 1px solid #d0d7de;
-      border-radius: 6px;
-      background: #fff;
-    }
-    button {
-      background: #0969da;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 0.65rem 1.25rem;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { background: #0550ae; }
-    button.secundario {
-      background: #e6edf3;
-      color: #1f2328;
-      margin-left: 0.5rem;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.2rem 0.6rem;
+    .column h4 .count {
+      font-size: .72rem;
+      background: #f3f4f6;
+      color: var(--muted);
+      padding: .1rem .5rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+    }
+    .factor-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem;
+      margin-bottom: .65rem;
+      font-size: .82rem;
+    }
+    .factor-card .factor-title {
+      font-weight: 600;
+      margin-bottom: .25rem;
+    }
+    .factor-card .factor-meta {
+      font-size: .72rem;
+      color: var(--muted);
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+    }
+    .factor-card .factor-exp {
+      font-size: .76rem;
+      color: #374151;
+      margin-top: .4rem;
+      line-height: 1.35;
+    }
+    .pill {
+      display: inline-block;
+      padding: .1rem .45rem;
+      border-radius: 999px;
+      font-size: .68rem;
+      font-weight: 600;
+    }
+    .pill.alto { background: #fee2e2; color: #b91c1c; }
+    .pill.moderado { background: #fef3c7; color: #b45309; }
+    .pill.protector { background: #d1fae5; color: #047857; }
+
+    /* RESULTADO GLOBAL */
+    .resultado-global {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .resultado-global.show { display: block; }
+    .resultado-global h2 {
+      margin: 0 0 .6rem;
+      font-size: 1rem;
+    }
+    .nivel-badge {
+      display: inline-block;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+      font-size: .8rem;
       font-weight: 700;
       text-transform: uppercase;
     }
-    .alto { background: #ffebe9; color: #cf222e; }
-    .moderado { background: #fff8c5; color: #9a6700; }
-    .bajo { background: #dafbe1; color: #1a7f37; }
-    .remision_oncologia { background: #ddf4ff; color: #0969da; }
-    .factor-item {
-      border-left: 4px solid #0969da;
-      padding: 0.5rem 0.75rem;
-      margin: 0.5rem 0;
-      background: #f6f8fa;
-      border-radius: 4px;
+    .nivel-badge.alto { background: #fee2e2; color: #b91c1c; }
+    .nivel-badge.moderado { background: #fef3c7; color: #b45309; }
+    .nivel-badge.bajo { background: #d1fae5; color: #047857; }
+    .nivel-badge.remision_oncologia { background: #dbeafe; color: #1d4ed8; }
+    .nivel-badge.informacion_insuficiente { background: #e5e7eb; color: #374151; }
+    .aviso-clinico, .datos-faltantes {
+      color: #374151;
+      font-size: .88rem;
+      line-height: 1.45;
+    }
+
+    /* FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .form-card h3 {
+      margin: 0 0 .7rem;
+      font-size: .85rem;
+      font-weight: 600;
+      padding-bottom: .4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-card label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      margin-top: .6rem;
+      color: #374151;
+    }
+    .form-card select, .form-card input {
+      width: 100%;
+      margin-top: .25rem;
+      padding: .45rem .55rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .85rem;
+      background: #fff;
+    }
+
+    @media (max-width: 1100px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .kanban { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .metrics, .kanban { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <h1>SBC Cáncer Gástrico</h1>
-  <p class="sub">Evaluación de factores de riesgo por dimensión con trazabilidad a reglas</p>
 
-  <form id="form-evaluacion">
-    <div class="grid">
-      <div class="card">
-        <h2>1. Dimensión Ambiental</h2>
-        <label for="fuente_agua">Fuente de agua</label>
-        <select id="fuente_agua" name="fuente_agua">
-          <option value="">-- Sin especificar --</option>
-          <option value="red_potable">Red potable tratada</option>
-          <option value="pozo_sin_tratar">Pozo sin tratar</option>
-          <option value="rio_quebrada">Río o quebrada</option>
-          <option value="cisterna_sin_cloro">Cisterna sin cloro</option>
-        </select>
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="logo">SBC Gastrico</div>
 
-        <label for="refrigeracion_hogar">Refrigeración en el hogar</label>
-        <select id="refrigeracion_hogar" name="refrigeracion_hogar">
-          <option value="">-- Sin especificar --</option>
-          <option value="si">Sí</option>
-          <option value="no">No</option>
-        </select>
+    <nav>
+      <a href="#" class="active">▦ Dashboard</a>
+      <a href="#">☑ Evaluación</a>
+      <a href="#">◔ Factores</a>
+      <a href="#">☰ Pacientes</a>
+      <a href="#">⚙ Ajustes</a>
+    </nav>
 
-        <label for="zona_residencia">Zona de residencia</label>
-        <select id="zona_residencia" name="zona_residencia">
-          <option value="">-- Sin especificar --</option>
-          <option value="baja_incidencia">Baja/media incidencia</option>
-          <option value="alta_incidencia">Alta incidencia endémica</option>
-        </select>
+    <div class="section-title">Dimensiones</div>
+    <nav>
+      <a href="#">◐ Ambiental <span class="badge-count" id="cnt-ambiental">0</span></a>
+      <a href="#">◑ Biológico <span class="badge-count" id="cnt-biologico">0</span></a>
+      <a href="#">◒ Conductual <span class="badge-count" id="cnt-conductual">0</span></a>
+      <a href="#">◓ Simbiótico <span class="badge-count" id="cnt-simbiotico">0</span></a>
+    </nav>
+
+    <div class="section-title">Referencia</div>
+    <nav>
+      <a href="#">📄 Protocolo Correa</a>
+      <a href="#">🔬 Caguazango 2026</a>
+    </nav>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="search">
+        <span>🔍</span>
+        <input type="text" placeholder="Buscar factor, dimensión o paciente…">
       </div>
-
-      <div class="card">
-        <h2>2. Dimensión Biológica</h2>
-        <label for="etapa_correa">Etapa de Correa (histopatología)</label>
-        <select id="etapa_correa" name="etapa_correa">
-          <option value="">-- Sin especificar (sin_biopsia) --</option>
-          <option value="sin_biopsia">sin_biopsia</option>
-          <option value="mg">mg</option>
-          <option value="nacg">nacg</option>
-          <option value="magwm">magwm</option>
-          <option value="im">im</option>
-          <option value="dys">dys</option>
-          <option value="gc">gc</option>
-        </select>
-
-        <label for="edad">Edad (años)</label>
-        <input type="number" id="edad" name="edad" min="0" max="120" placeholder="Ej. 55">
-
-        <label for="antecedente_familiar_cg">Antecedente familiar de cáncer gástrico</label>
-        <select id="antecedente_familiar_cg" name="antecedente_familiar_cg">
-          <option value="">-- Sin especificar --</option>
-          <option value="ninguno">Ninguno</option>
-          <option value="primer_grado">Familiar de primer grado</option>
-          <option value="segundo_grado">Familiar de segundo grado</option>
-        </select>
-      </div>
-
-      <div class="card">
-        <h2>3. Dimensión Conductual</h2>
-        <label for="consumo_sal">Consumo de sal</label>
-        <select id="consumo_sal" name="consumo_sal">
-          <option value="">-- Sin especificar --</option>
-          <option value="bajo">Bajo / moderado</option>
-          <option value="alto">Alto</option>
-        </select>
-
-        <label for="frecuencia_ahumados_semana">Días/semana con ahumados o nitritos</label>
-        <input type="number" id="frecuencia_ahumados_semana" name="frecuencia_ahumados_semana" min="0" max="7" placeholder="Ej. 3">
-
-        <label for="porciones_frutas_verduras_dia">Porciones frutas/verduras al día</label>
-        <input type="number" id="porciones_frutas_verduras_dia" name="porciones_frutas_verduras_dia" min="0" max="15" step="0.5" placeholder="Ej. 1.5">
-
-        <label for="frutas_verduras">Consumo general de frutas y verduras (protector)</label>
-        <select id="frutas_verduras" name="frutas_verduras">
-          <option value="">-- Sin especificar --</option>
-          <option value="bajo">Bajo</option>
-          <option value="alto">Alto</option>
-        </select>
-
-        <label for="estado_tabaquismo">Estado de tabaquismo</label>
-        <select id="estado_tabaquismo" name="estado_tabaquismo">
-          <option value="">-- Sin especificar --</option>
-          <option value="nunca">Nunca ha fumado</option>
-          <option value="exfumador">Exfumador</option>
-          <option value="fumador_activo">Fumador activo</option>
-        </select>
-
-        <label for="paquetes_anio">Paquetes-año (si aplica)</label>
-        <input type="number" id="paquetes_anio" name="paquetes_anio" min="0" max="150" step="0.5" placeholder="Ej. 12">
-      </div>
-
-      <div class="card">
-        <h2>4. Dimensión Simbiótica</h2>
-        <label for="h_pylori">Helicobacter pylori</label>
-        <select id="h_pylori" name="h_pylori">
-          <option value="">-- Sin especificar --</option>
-          <option value="negativo">Negativo</option>
-          <option value="positivo">Positivo</option>
-        </select>
-
-        <label for="tratamiento_erradicacion">Tratamiento de erradicación completado</label>
-        <select id="tratamiento_erradicacion" name="tratamiento_erradicacion">
-          <option value="">-- Sin especificar --</option>
-          <option value="si">Sí</option>
-          <option value="no">No</option>
-        </select>
-
-        <label for="cepa_caga">Cepa CagA+</label>
-        <select id="cepa_caga" name="cepa_caga">
-          <option value="">-- Sin especificar --</option>
-          <option value="no">No</option>
-          <option value="positivo">Positivo</option>
-        </select>
-
-        <label for="veb_gastrico">Virus de Epstein-Barr (VEB) gástrico</label>
-        <select id="veb_gastrico" name="veb_gastrico">
-          <option value="">-- Sin especificar --</option>
-          <option value="negativo">Negativo</option>
-          <option value="positivo">Positivo</option>
-        </select>
+      <div class="topbar-actions">
+        <button class="btn">⚲ Filtrar</button>
+        <button class="btn primary" id="btn-evaluar-top">＋ Nueva evaluación</button>
       </div>
     </div>
 
-    <div class="card">
-      <button type="submit">Evaluar paciente</button>
-      <button type="button" class="secundario" id="btn-limpiar">Limpiar</button>
-    </div>
-  </form>
+    <!-- MÉTRICAS -->
+    <div class="metrics">
+      <div class="metric">
+        <h3>Factores de riesgo</h3>
+        <div class="big" id="m-riesgo">0</div>
+        <div class="sub">reglas activas</div>
+      </div>
 
-  <div id="resultado" class="card" style="display:none;"></div>
+      <div class="metric gauge">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle class="ring-bg" cx="45" cy="45" r="38" fill="none" stroke-width="9"/>
+          <circle class="ring-fg" id="gauge-ring" cx="45" cy="45" r="38" fill="none" stroke-width="9"
+                  stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+        </svg>
+        <div class="gauge-label"><strong id="gauge-pct">0%</strong> protectores efectivos</div>
+      </div>
+
+      <div class="metric">
+        <h3>Puntaje neto</h3>
+        <div class="big" id="m-neto">0</div>
+        <div class="sub">NR − NP</div>
+      </div>
+
+      <div class="metric">
+        <h3>Factores por dimensión</h3>
+        <div class="bars" id="bars"></div>
+        <div class="bars-labels">
+          <span>Amb</span><span>Bio</span><span>Cond</span><span>Sim</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTADO GLOBAL -->
+    <div class="resultado-global" id="resultado-global">
+      <h2>Resultado de la evaluación</h2>
+      <p>
+        Nivel global:
+        <span class="nivel-badge" id="nivel-global">—</span>
+        &nbsp;|&nbsp; Factores netos: <strong id="res-neto">0</strong>
+      </p>
+      <p id="res-explicacion" style="font-size:.88rem;color:#374151;line-height:1.45;"></p>
+      <p id="datos-faltantes" class="datos-faltantes"></p>
+    </div>
+    <p class="aviso-clinico" role="note">
+      Herramienta de apoyo a la decisión, no constituye diagnóstico ni reemplaza
+      la valoración profesional. Por aplicación de la Ley 1581 de 2012, use
+      únicamente datos sintéticos y no ingrese información personal o de salud
+      identificable.
+    </p>
+
+    <!-- FORMULARIO -->
+    <form id="form-evaluacion">
+      <div class="form-grid">
+        <div class="form-card">
+          <h3>1. Ambiental</h3>
+          <label>Fuente de agua
+            <select name="fuente_agua">
+              <option value="">—</option>
+              <option value="red_potable">Red potable</option>
+              <option value="pozo_sin_tratar">Pozo sin tratar</option>
+              <option value="rio_quebrada">Río/quebrada</option>
+              <option value="cisterna_sin_cloro">Cisterna sin cloro</option>
+            </select>
+          </label>
+          <label>Refrigeración
+            <select name="refrigeracion_hogar">
+              <option value="">—</option>
+              <option value="si">Sí</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label>Zona
+            <select name="zona_residencia">
+              <option value="">—</option>
+              <option value="baja_incidencia">Baja/media</option>
+              <option value="alta_incidencia">Alta incidencia</option>
+            </select>
+          </label>
+          <label>Exposición ocupacional
+            <select name="exposicion_ocupacional">
+              <option value="">—</option>
+              <option value="pesticidas">Pesticidas</option>
+              <option value="polvo_carbon_metal">Polvo de carbón o metal</option>
+              <option value="industria_caucho">Industria del caucho</option>
+            </select>
+          </label>
+          <label>Años de exposición ocupacional
+            <input type="number" name="anios_exposicion" min="0" max="60" step="1">
+          </label>
+        </div>
+
+        <div class="form-card">
+          <h3>2. Biológica</h3>
+          <label>Etapa de Correa
+            <select name="etapa_correa">
+              <option value="">—</option>
+              <option value="sin_biopsia">sin_biopsia</option>
+              <option value="mg">mg</option>
+              <option value="nacg">nacg</option>
+              <option value="magwm">magwm</option>
+              <option value="im">im</option>
+              <option value="dys">dys</option>
+              <option value="gc">gc</option>
+            </select>
+          </label>
+          <label>Edad
+            <input type="number" name="edad" min="0" max="120">
+          </label>
+          <label>Antecedente familiar CG
+            <select name="antecedente_familiar_cg">
+              <option value="">—</option>
+              <option value="ninguno">Ninguno</option>
+              <option value="primer_grado">1er grado</option>
+              <option value="segundo_grado">2do grado</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-card">
+          <h3>3. Conductual</h3>
+          <label>Consumo de sal
+            <select name="consumo_sal">
+              <option value="">—</option>
+              <option value="bajo">Bajo/moderado</option>
+              <option value="alto">Alto</option>
+            </select>
+          </label>
+          <label>Días/sem ahumados
+            <input type="number" name="frecuencia_ahumados_semana" min="0" max="7">
+          </label>
+          <label>Porciones frutas/verduras día
+            <input type="number" name="porciones_frutas_verduras_dia" min="0" max="15" step="0.5">
+          </label>
+          <label>Frutas/verduras
+            <select name="frutas_verduras">
+              <option value="">—</option>
+              <option value="bajo">Bajo</option>
+              <option value="alto">Alto</option>
+            </select>
+          </label>
+          <label>Consumo de alcohol
+            <select name="consumo_alcohol">
+              <option value="">—</option>
+              <option value="ninguno">Ninguno</option>
+              <option value="moderado">Moderado</option>
+              <option value="elevado">Elevado</option>
+            </select>
+          </label>
+          <label>Tabaquismo
+            <select name="estado_tabaquismo">
+              <option value="">—</option>
+              <option value="nunca">Nunca</option>
+              <option value="exfumador">Exfumador</option>
+              <option value="fumador_activo">Fumador activo</option>
+            </select>
+          </label>
+          <label>Paquetes-año
+            <input type="number" name="paquetes_anio" min="0" max="150" step="0.5">
+          </label>
+        </div>
+
+        <div class="form-card">
+          <h3>4. Simbiótica</h3>
+          <label>H. pylori
+            <select name="h_pylori">
+              <option value="">—</option>
+              <option value="negativo">Negativo</option>
+              <option value="positivo">Positivo</option>
+            </select>
+          </label>
+          <label>Erradicación completada
+            <select name="tratamiento_erradicacion">
+              <option value="">—</option>
+              <option value="si">Sí</option>
+              <option value="no">No</option>
+            </select>
+          </label>
+          <label>Cepa CagA+
+            <select name="cepa_caga">
+              <option value="">—</option>
+              <option value="no">No</option>
+              <option value="positivo">Positivo</option>
+            </select>
+          </label>
+          <label>VEB gástrico
+            <select name="veb_gastrico">
+              <option value="">—</option>
+              <option value="negativo">Negativo</option>
+              <option value="positivo">Positivo</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.6rem;margin-bottom:1.5rem;">
+        <button type="submit" class="btn primary">Evaluar paciente</button>
+        <button type="button" class="btn" id="btn-limpiar">Limpiar</button>
+      </div>
+    </form>
+
+    <!-- KANBAN por dimensión -->
+    <div class="kanban" id="kanban">
+      <div class="column" data-dim="ambiental">
+        <h4>Ambiental <span class="count" id="k-ambiental">0</span></h4>
+        <div class="cards" id="cards-ambiental"></div>
+      </div>
+      <div class="column" data-dim="biologico">
+        <h4>Biológico <span class="count" id="k-biologico">0</span></h4>
+        <div class="cards" id="cards-biologico"></div>
+      </div>
+      <div class="column" data-dim="conductual">
+        <h4>Conductual <span class="count" id="k-conductual">0</span></h4>
+        <div class="cards" id="cards-conductual"></div>
+      </div>
+      <div class="column" data-dim="simbiotico">
+        <h4>Simbótico <span class="count" id="k-simbiotico">0</span></h4>
+        <div class="cards" id="cards-simbiotico"></div>
+      </div>
+    </div>
+
+  </main>
 
   <script>
     const form = document.getElementById("form-evaluacion");
-    const resultadoDiv = document.getElementById("resultado");
     const btnLimpiar = document.getElementById("btn-limpiar");
+    const btnTop = document.getElementById("btn-evaluar-top");
+    const resultadoGlobal = document.getElementById("resultado-global");
+
+    // Scroll suave al form desde el botón superior
+    btnTop.addEventListener("click", () => {
+      form.scrollIntoView({ behavior: "smooth" });
+    });
 
     btnLimpiar.addEventListener("click", () => {
       form.reset();
-      resultadoDiv.style.display = "none";
-      resultadoDiv.innerHTML = "";
+      resultadoGlobal.classList.remove("show");
+      resetUI();
     });
+
+    function resetUI() {
+      document.getElementById("m-riesgo").textContent = "0";
+      document.getElementById("m-neto").textContent = "0";
+      document.getElementById("datos-faltantes").textContent = "";
+      document.getElementById("gauge-pct").textContent = "0%";
+      document.getElementById("gauge-ring").style.strokeDashoffset = 238.76;
+      document.getElementById("bars").innerHTML = "";
+      ["ambiental","biologico","conductual","simbiotico"].forEach(d => {
+        document.getElementById(`cards-${d}`).innerHTML = "";
+        document.getElementById(`k-${d}`).textContent = "0";
+        document.getElementById(`cnt-${d}`).textContent = "0";
+      });
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = {};
-
       for (const el of form.elements) {
         if (!el.name || el.value === "") continue;
-        if (el.type === "number") {
-          payload[el.name] = Number(el.value);
-        } else {
-          payload[el.name] = el.value;
-        }
+        payload[el.name] = el.type === "number" ? Number(el.value) : el.value;
       }
 
-      const resp = await fetch("/api/evaluar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await resp.json();
-      renderResultado(data);
+      try {
+        const resp = await fetch("/api/evaluar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          const errores = Array.isArray(data.errores) ? data.errores.join("; ") : "";
+          throw new Error(errores || `Error HTTP ${resp.status}`);
+        }
+        renderDashboard(data);
+      } catch (err) {
+        alert("Error al evaluar: " + err);
+      }
     });
 
-    function renderResultado(data) {
+    function renderDashboard(data) {
       const dims = data.dimensiones || {};
       const factores = data.factores_activos || [];
-      const claseNivel = ["alto", "moderado", "bajo", "remision_oncologia"].includes(data.nivel_global)
-        ? data.nivel_global
+      const nivel = data.nivel_global || "bajo";
+
+      // --- Resultado global ---
+      resultadoGlobal.classList.add("show");
+      const badge = document.getElementById("nivel-global");
+      badge.textContent = nivel;
+      badge.className = "nivel-badge " + nivel;
+      document.getElementById("res-neto").textContent = data.puntaje_total ?? 0;
+      document.getElementById("res-explicacion").textContent = data.explicacion_global || "";
+      const etiquetas = {
+        etapa_correa: "etapa histopatológica",
+        edad: "edad",
+        antecedente_familiar_cg: "antecedente familiar",
+        fuente_agua: "fuente de agua",
+        refrigeracion_hogar: "refrigeración",
+        zona_residencia: "zona de residencia",
+        exposicion_ocupacional: "exposición ocupacional",
+        anios_exposicion: "años de exposición",
+        consumo_sal: "consumo de sal",
+        frecuencia_ahumados_semana: "frecuencia de ahumados",
+        porciones_frutas_verduras_dia: "porciones de frutas y verduras",
+        frutas_verduras: "consumo de frutas y verduras",
+        consumo_alcohol: "consumo de alcohol",
+        estado_tabaquismo: "tabaquismo",
+        paquetes_anio: "paquetes-año",
+        h_pylori: "H. pylori",
+        tratamiento_erradicacion: "tratamiento de erradicación",
+        cepa_caga: "cepa CagA",
+        veb_gastrico: "VEB gástrico"
+      };
+      const faltantes = data.datos_no_ingresados || [];
+      document.getElementById("datos-faltantes").textContent = faltantes.length
+        ? `Datos no ingresados: ${faltantes.map(k => etiquetas[k] || k).join(", ")}.`
         : "";
 
-      const factoresHtml = factores.length
-        ? factores.map(f => `
-            <div class="factor-item">
-              <strong>[${f.id}] ${f.factor}</strong> — Dimensión: <em>${f.dimension}</em> |
-              Riesgo: <strong>${f.riesgo}</strong> | Trazabilidad: <code>${f.trazabilidad}</code>
-              <p style="margin:0.35rem 0 0; color:#374151;">${f.explicacion || ""}</p>
-            </div>
-          `).join("")
-        : "<p>No se activaron reglas de riesgo con los datos ingresados.</p>";
+      // --- Métrica: factores de riesgo ---
+      const interacciones = ["R40", "R41"];
+      const nRiesgo = factores.filter(
+        f => f.riesgo !== "protector" && !interacciones.includes(f.id)
+      ).length;
+      document.getElementById("m-riesgo").textContent = nRiesgo;
+      document.getElementById("m-neto").textContent = data.puntaje_total ?? 0;
 
-      resultadoDiv.innerHTML = `
-        <h2>Resultado de la evaluación</h2>
-        <p>
-          Nivel global: <span class="badge ${claseNivel}">${data.nivel_global}</span>
-          &nbsp;|&nbsp; Factores netos (NR - NP): <strong>${data.puntaje_total}</strong>
-        </p>
-        <p>${data.explicacion_global || ""}</p>
-        <p>
-          <strong>Factores por dimensión:</strong>
-          Ambiental: ${dims.ambiental ?? 0} ·
-          Biológico: ${dims.biologico ?? 0} ·
-          Conductual: ${dims.conductual ?? 0} ·
-          Simbiótico: ${dims.simbiotico ?? 0}
-        </p>
-        <h3>Factores activos, explicación y trazabilidad</h3>
-        ${factoresHtml}
-      `;
-      resultadoDiv.style.display = "block";
+      // --- Gauge: protectores efectivos ---
+      const nProt = data.protectores_efectivos ?? 0;
+      const total = nRiesgo + nProt || 1;
+      const pct = Math.round((nProt / total) * 100);
+      const circ = 2 * Math.PI * 38;
+      document.getElementById("gauge-pct").textContent = pct + "%";
+      document.getElementById("gauge-ring").style.strokeDashoffset =
+        circ - (circ * pct / 100);
+
+      // --- Barras por dimensión ---
+      const dimKeys = ["ambiental","biologico","conductual","simbiotico"];
+      const counts = dimKeys.map(k => dims[k] ?? 0);
+      const max = Math.max(...counts, 1);
+      const barsEl = document.getElementById("bars");
+      barsEl.innerHTML = counts.map(c => {
+        const h = Math.max(6, (c / max) * 60);
+        return `<div class="bar" style="height:${h}px" title="${c} factores"></div>`;
+      }).join("");
+
+      // --- Badges del sidebar ---
+      dimKeys.forEach(k => {
+        document.getElementById(`cnt-${k}`).textContent = dims[k] ?? 0;
+      });
+
+      // --- Kanban ---
+      dimKeys.forEach(k => {
+        const cont = document.getElementById(`cards-${k}`);
+        const items = factores.filter(f => f.dimension === k);
+        document.getElementById(`k-${k}`).textContent = items.length;
+        cont.innerHTML = items.length
+          ? items.map(f => renderFactorCard(f)).join("")
+          : `<div style="font-size:.75rem;color:#9ca3af;text-align:center;padding:1rem 0;">Sin factores activos</div>`;
+      });
     }
+
+    function renderFactorCard(f) {
+      const cls = f.riesgo === "protector" ? "protector"
+                : (f.riesgo === "alto" ? "alto" : "moderado");
+      return `
+        <div class="factor-card">
+          <div class="factor-title">${f.factor} <span class="pill ${cls}">${f.riesgo}</span></div>
+          <div class="factor-meta">
+            <span>${f.id}</span>
+            <span>·</span>
+            <code style="font-size:.68rem;">${f.trazabilidad}</code>
+          </div>
+          <div class="factor-exp">${f.explicacion || ""}</div>
+        </div>
+      `;
+    }
+
+    // Estado inicial
+    resetUI();
   </script>
 </body>
 </html>
