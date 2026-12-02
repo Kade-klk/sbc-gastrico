@@ -6,7 +6,7 @@
     regla_compuesta/5
 ]).
 
-:- dynamic hecho/2.
+:- thread_local  hecho/2.
 :- multifile regla_factor/5.
 :- discontiguous regla_factor/5.
 :- multifile regla_compuesta/5.

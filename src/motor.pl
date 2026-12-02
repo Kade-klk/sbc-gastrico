@@ -6,48 +6,61 @@
 
 :- use_module('../kb/carga_kb').
 
-% Obtiene la lista de factores activos sin duplicados:
-% factor(Id, Dimension, Factor, Trazabilidad, Riesgo)
-factores_activos(FactoresUnicos) :-
-    findall(
-        factor(Id, Dim, Factor, Traza, Riesgo),
-        (   carga_kb:regla_factor(Id, Dim, Factor, Traza, Riesgo)
-        ;   carga_kb:regla_compuesta(Id, Dim, Factor, Traza, Riesgo)
-        ),
-        Lista
-    ),
-    sort(Lista, FactoresUnicos).
-% Calcula puntaje numérico provisional por nivel de riesgo
-peso_riesgo(bajo, 1).
-peso_riesgo(moderado, 2).
-peso_riesgo(alto, 3).
+% La etapa histopatológica es DATO confirmado, nunca se deduce
+etapa_actual(E) :-
+    carga_kb:hecho(etapa_correa, E), !.
+etapa_actual(sin_biopsia).
 
-% Clasifica el puntaje total en un nivel global (PROVISIONAL: validar con experto)
-nivel_global(Puntaje, bajo) :-
-    Puntaje < 3.
-nivel_global(Puntaje, moderado) :-
-    Puntaje >= 3,
-    Puntaje < 6.
-nivel_global(Puntaje, alto) :-
-    Puntaje >= 6.
+es_protector(factor(_, _, _, _, protector)).
+es_riesgo(factor(_, _, _, _, R)) :-
+    R \== protector.
 
-% Cuenta cuántos factores activos hay por cada dimensión
+% Desde metaplasia intestinal (im) o superior, los protectores no reducen el nivel
+protectores_efectivos(Etapa, Ps, PsEfectivos) :-
+    memberchk(Etapa, [im, dys, gc]),
+    !,
+    PsEfectivos = [].
+protectores_efectivos(_, Ps, Ps).
+
+% PROVISIONAL: todos los umbrales se calibran con el experto
+nivel_global(gc, _, _, remision_oncologia) :- !.            % fuera de alcance
+nivel_global(E, _, _, alto) :-
+    memberchk(E, [im, dys]), !.                             % umbral de no retorno
+nivel_global(magwm, NR, _, alto) :-
+    NR >= 3, !.
+nivel_global(magwm, _, _, moderado) :- !.
+nivel_global(_, NR, NP, Nivel) :-
+    Neto is NR - NP,
+    (   Neto >= 4 -> Nivel = alto
+    ;   Neto >= 2 -> Nivel = moderado
+    ;   Nivel = bajo
+    ).
+
+factores_activos(Todos) :-
+    findall(factor(I, D, F, T, R), carga_kb:regla_factor(I, D, F, T, R), L0),
+    sort(L0, Base),
+    findall(factor(I, D, F, T, R), carga_kb:regla_compuesta(I, D, F, T, R), L1),
+    sort(L1, Comp),
+    append(Base, Comp, Todos).
+
 resumen_dimensiones(Resumen) :-
     factores_activos(Factores),
-    findall(Dim-Cantidad, (
+    findall(D-C, (
         member(D, [ambiental, biologico, conductual, simbiotico]),
-        findall(1, member(factor(_, D, _, _, _), Factores), Coincidencias),
-        length(Coincidencias, Cantidad),
-        Dim = D
+        findall(1, member(factor(_, D, _, _, _), Factores), L),
+        length(L, C)
     ), Resumen).
 
-% Evaluación completa del paciente actual
-evaluar_paciente(resultado(NivelGlobal, PuntajeTotal, ResumenDims, Factores)) :-
-    factores_activos(Factores),
-    findall(Peso, (
-        member(factor(_, _, _, _, Riesgo), Factores),
-        peso_riesgo(Riesgo, Peso)
-    ), Pesos),
-    sum_list(Pesos, PuntajeTotal),
-    nivel_global(PuntajeTotal, NivelGlobal),
-    resumen_dimensiones(ResumenDims).
+evaluar_paciente(resultado(Nivel, Neto, Resumen, Todos)) :-
+    findall(factor(I, D, F, T, R), carga_kb:regla_factor(I, D, F, T, R), L0),
+    sort(L0, Base),
+    include(es_riesgo, Base, Rs),
+    include(es_protector, Base, Ps),
+    etapa_actual(E),
+    protectores_efectivos(E, Ps, PsEfectivos),
+    length(Rs, NR),
+    length(PsEfectivos, NP),
+    Neto is NR - NP,
+    nivel_global(E, NR, NP, Nivel),
+    factores_activos(Todos),
+    resumen_dimensiones(Resumen).

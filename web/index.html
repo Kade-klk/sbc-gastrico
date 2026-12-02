@@ -15,7 +15,7 @@
     }
     h1 { margin-bottom: 0.25rem; }
     .sub { color: #57606a; margin-top: 0; }
-    grid, .grid {
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1rem;
@@ -75,6 +75,7 @@
     .alto { background: #ffebe9; color: #cf222e; }
     .moderado { background: #fff8c5; color: #9a6700; }
     .bajo { background: #dafbe1; color: #1a7f37; }
+    .remision_oncologia { background: #ddf4ff; color: #0969da; }
     .factor-item {
       border-left: 4px solid #0969da;
       padding: 0.5rem 0.75rem;
@@ -118,6 +119,18 @@
 
       <div class="card">
         <h2>2. Dimensión Biológica</h2>
+        <label for="etapa_correa">Etapa de Correa (histopatología)</label>
+        <select id="etapa_correa" name="etapa_correa">
+          <option value="">-- Sin especificar (sin_biopsia) --</option>
+          <option value="sin_biopsia">sin_biopsia</option>
+          <option value="mg">mg</option>
+          <option value="nacg">nacg</option>
+          <option value="magwm">magwm</option>
+          <option value="im">im</option>
+          <option value="dys">dys</option>
+          <option value="gc">gc</option>
+        </select>
+
         <label for="edad">Edad (años)</label>
         <input type="number" id="edad" name="edad" min="0" max="120" placeholder="Ej. 55">
 
@@ -127,15 +140,6 @@
           <option value="ninguno">Ninguno</option>
           <option value="primer_grado">Familiar de primer grado</option>
           <option value="segundo_grado">Familiar de segundo grado</option>
-        </select>
-
-        <label for="histologia_gastrica">Histología gástrica</label>
-        <select id="histologia_gastrica" name="histologia_gastrica">
-          <option value="">-- Sin especificar --</option>
-          <option value="normal">Normal / gastritis leve</option>
-          <option value="gastritis_atrofica_severa">Gastritis atrófica severa</option>
-          <option value="metaplasia_intestinal">Metaplasia intestinal</option>
-          <option value="displasia">Displasia</option>
         </select>
       </div>
 
@@ -153,6 +157,13 @@
 
         <label for="porciones_frutas_verduras_dia">Porciones frutas/verduras al día</label>
         <input type="number" id="porciones_frutas_verduras_dia" name="porciones_frutas_verduras_dia" min="0" max="15" step="0.5" placeholder="Ej. 1.5">
+
+        <label for="frutas_verduras">Consumo general de frutas y verduras (protector)</label>
+        <select id="frutas_verduras" name="frutas_verduras">
+          <option value="">-- Sin especificar --</option>
+          <option value="bajo">Bajo</option>
+          <option value="alto">Alto</option>
+        </select>
 
         <label for="estado_tabaquismo">Estado de tabaquismo</label>
         <select id="estado_tabaquismo" name="estado_tabaquismo">
@@ -243,7 +254,9 @@
     function renderResultado(data) {
       const dims = data.dimensiones || {};
       const factores = data.factores_activos || [];
-      const claseNivel = ["alto", "moderado", "bajo"].includes(data.nivel_global) ? data.nivel_global : "";
+      const claseNivel = ["alto", "moderado", "bajo", "remision_oncologia"].includes(data.nivel_global)
+        ? data.nivel_global
+        : "";
 
       const factoresHtml = factores.length
         ? factores.map(f => `
@@ -258,7 +271,7 @@
         <h2>Resultado de la evaluación</h2>
         <p>
           Nivel global: <span class="badge ${claseNivel}">${data.nivel_global}</span>
-          &nbsp;|&nbsp; Puntaje total: <strong>${data.puntaje_total}</strong>
+          &nbsp;|&nbsp; Factores netos (NR - NP): <strong>${data.puntaje_total}</strong>
         </p>
         <p>
           <strong>Factores por dimensión:</strong>
