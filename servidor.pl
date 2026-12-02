@@ -5,7 +5,9 @@
 :- use_module(library(http/http_header)).
 
 :- use_module('kb/carga_kb').
+:- use_module('kb/dominios').
 :- use_module('src/motor').
+:- use_module('src/validacion').
 :- use_module('src/explicacion').
 
 % Rutas HTTP
@@ -14,32 +16,36 @@
 
 % Manejador POST /api/evaluar
 manejar_evaluar(Request) :-
+    catch(
+        evaluar_peticion(Request),
+        entrada_invalida(Errores),
+        reply_json_dict(_{errores: Errores}, [status(400)])
+    ).
+
+evaluar_peticion(Request) :-
     http_read_json_dict(Request, Datos),
+    validacion:validar_entrada(Datos),
     carga_kb:limpiar_hechos,
     cargar_hechos_desde_dict(Datos),
     motor:evaluar_paciente(resultado(NivelGlobal, PuntajeTotal, ResumenDims, Factores)),
     motor:etapa_actual(Etapa),
-    contar_riesgo_protector_efectivo(Etapa, Factores, NR, NP),
+    contar_riesgo_protector_efectivo(Etapa, NR, NP),
     explicacion:explicar_evaluacion(Etapa, NR, NP, PuntajeTotal, NivelGlobal, ExplicacionGlobal),
     formatear_dimensiones(ResumenDims, DimsDict),
     formatear_factores(Factores, FactoresLista),
+    validacion:datos_no_ingresados(Datos, DatosNoIngresados),
     Respuesta = _{
         nivel_global: NivelGlobal,
         puntaje_total: PuntajeTotal,
+        protectores_efectivos: NP,
         explicacion_global: ExplicacionGlobal,
         dimensiones: DimsDict,
-        factores_activos: FactoresLista
+        factores_activos: FactoresLista,
+        datos_no_ingresados: DatosNoIngresados
     },
     reply_json_dict(Respuesta).
 
-contar_riesgo_protector_efectivo(Etapa, Factores, NR, NP) :-
-    findall(F, (
-        member(F, Factores),
-        F = factor(_, _, _, _, Riesgo),
-        Riesgo \== sinergia_informativa,
-        \+ carga_kb:regla_compuesta(_, _, FFactor, _, _),
-        FFactor \== ''
-    ), _),
+contar_riesgo_protector_efectivo(Etapa, NR, NP) :-
     findall(factor(I, D, F, T, R), carga_kb:regla_factor(I, D, F, T, R), L0),
     sort(L0, Base),
     include(motor:es_riesgo, Base, Rs),
@@ -84,11 +90,18 @@ formatear_factores(Factores, ListaDicts) :-
         (
             member(Term, Factores),
             Term = factor(Id, Dim, Factor, Traza, Riesgo),
-            explicacion:explicacion_factor(Term, Explicacion)
+            explicacion:explicar_factor(Term, Explicacion)
         ),
         ListaDicts
     ).
 
-% Arrancar servidor en el puerto 8080
-:- http_server(http_dispatch, [port(8080)]).
-:- format("Servidor activo en http://localhost:8080~n").
+% Por defecto usa 8080; SBC_PORT permite elegir otro puerto local.
+servidor_puerto(Puerto) :-
+    (   getenv('SBC_PORT', Texto)
+    ->  atom_number(Texto, Puerto)
+    ;   Puerto = 8080
+    ).
+
+:- servidor_puerto(Puerto),
+   http_server(http_dispatch, [port('127.0.0.1':Puerto)]),
+   format("Servidor activo en http://127.0.0.1:~w~n", [Puerto]).

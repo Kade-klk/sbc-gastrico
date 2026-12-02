@@ -19,8 +19,3 @@ carga_kb:regla_factor('R11', biologico, antecedente_familiar_primer_grado, 'R11:
 % R12: Antecedente familiar de segundo grado con cáncer gástrico
 carga_kb:regla_factor('R12', biologico, antecedente_familiar_segundo_grado, 'R12:P9', moderado) :-
     carga_kb:hecho(antecedente_familiar_cg, segundo_grado).
-
-% R14: Anemia perniciosa o cirugía gástrica previa (PROVISIONAL: validar con el experto)
-carga_kb:regla_factor('R14', biologico, condicion_gastrica_previa, 'R14:P9', moderado) :-
-    carga_kb:hecho(antecedente_gastrico, Condicion),
-    member(Condicion, [anemia_perniciosa, gastrectomia_parcial]).
