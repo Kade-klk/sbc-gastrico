@@ -1,7 +1,11 @@
 :- module(motor, [
     evaluar_paciente/1,
     factores_activos/1,
-    resumen_dimensiones/1
+    resumen_dimensiones/1,
+    etapa_actual/1,
+    es_protector/1,
+    es_riesgo/1,
+    protectores_efectivos/3
 ]).
 
 :- use_module('../kb/carga_kb').
@@ -16,7 +20,7 @@ es_riesgo(factor(_, _, _, _, R)) :-
     R \== protector.
 
 % Desde metaplasia intestinal (im) o superior, los protectores no reducen el nivel
-protectores_efectivos(Etapa, Ps, PsEfectivos) :-
+protectores_efectivos(Etapa, _Ps, PsEfectivos) :-
     memberchk(Etapa, [im, dys, gc]),
     !,
     PsEfectivos = [].

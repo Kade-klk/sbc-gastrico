@@ -263,6 +263,7 @@
             <div class="factor-item">
               <strong>[${f.id}] ${f.factor}</strong> — Dimensión: <em>${f.dimension}</em> |
               Riesgo: <strong>${f.riesgo}</strong> | Trazabilidad: <code>${f.trazabilidad}</code>
+              <p style="margin:0.35rem 0 0; color:#374151;">${f.explicacion || ""}</p>
             </div>
           `).join("")
         : "<p>No se activaron reglas de riesgo con los datos ingresados.</p>";
@@ -273,6 +274,7 @@
           Nivel global: <span class="badge ${claseNivel}">${data.nivel_global}</span>
           &nbsp;|&nbsp; Factores netos (NR - NP): <strong>${data.puntaje_total}</strong>
         </p>
+        <p>${data.explicacion_global || ""}</p>
         <p>
           <strong>Factores por dimensión:</strong>
           Ambiental: ${dims.ambiental ?? 0} ·
@@ -280,7 +282,7 @@
           Conductual: ${dims.conductual ?? 0} ·
           Simbiótico: ${dims.simbiotico ?? 0}
         </p>
-        <h3>Factores activos y trazabilidad</h3>
+        <h3>Factores activos, explicación y trazabilidad</h3>
         ${factoresHtml}
       `;
       resultadoDiv.style.display = "block";
