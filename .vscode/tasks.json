@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SBC: ejecutar pruebas",
+      "type": "process",
+      "command": "swipl",
+      "args": [
+        "-g",
+        "run_tests",
+        "-t",
+        "halt",
+        "tests/test_motor.pl"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "SBC: validar base de conocimiento",
+      "type": "process",
+      "command": "swipl",
+      "args": [
+        "-g",
+        "validar_kb",
+        "-t",
+        "halt",
+        "-s",
+        "src/adquisicion.pl"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<mxfile host="app.diagrams.net" modified="2026-12-01T22:00:00.000Z" agent="Copilot" version="24.7.17" type="device">
+  <diagram id="inferencia-sbc" name="Red de inferencia">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="entrada" value="Entrada JSON&#xa;hecho(Atributo, Valor)&#xa;thread_local por petición" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="350" width="190" height="90" as="geometry"/></mxCell>
+        <mxCell id="ambiental" value="Reglas ambientales&#xa;R1–R4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="80" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="biologica" value="Reglas biológicas&#xa;R10–R12" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="190" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="conductual" value="Reglas conductuales&#xa;R20–R25" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="300" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="simbiotica" value="Reglas simbióticas&#xa;R30–R32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="300" y="410" width="190" height="70" as="geometry"/></mxCell>
+        <mxCell id="compuestas" value="Reglas compuestas informativas&#xa;R40: R30 + R20&#xa;R41: R30 + R23&#xa;No añaden puntaje" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="300" y="540" width="210" height="100" as="geometry"/></mxCell>
+        <mxCell id="deducidos" value="Hechos deducidos conservados&#xa;deducido(Id, Hecho, Trazabilidad)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1"><mxGeometry x="600" y="270" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="etapa" value="Etapa Correa&#xa;Dato confirmado&#xa;No se infiere" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="600" y="400" width="190" height="80" as="geometry"/></mxCell>
+        <mxCell id="clasificacion" value="Agregación operativa&#xa;NR − protectores efectivos&#xa;reglas de etapa/cortes provisionales" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="900" y="320" width="230" height="100" as="geometry"/></mxCell>
+        <mxCell id="salida" value="Salida explicada&#xa;bajo / moderado / alto&#xa;gc → remisión oncológica&#xa;sin hechos → información insuficiente" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="1190" y="320" width="190" height="110" as="geometry"/></mxCell>
+        <mxCell id="e1" value="hechos que satisfacen premisas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="entrada" target="ambiental"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="entrada" target="biologica"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="entrada" target="conductual"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="entrada" target="simbiotica"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4b" value="dato confirmado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="entrada" target="etapa"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="premisas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="simbiotica" target="compuestas"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="se registra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="conductual" target="deducidos"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="se registra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="simbiotica" target="deducidos"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7b" value="se registra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="ambiental" target="deducidos"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7c" value="se registra" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="biologica" target="deducidos"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="factores base" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="deducidos" target="clasificacion"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="dato confirmado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="etapa" target="clasificacion"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" value="resultado + razones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" edge="1" parent="1" source="clasificacion" target="salida"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
